@@ -80,6 +80,7 @@ select * from user;
 
 select user from mysql.user;
 login with root user(workbench)->create new user->grant permission
+Go to mysql server bin directory path and use mysql -u username -p it will ask for password.
 login with created user by root (command line)->work on it like see db,user etc.
 create user 'saddam'@'localhost' identified by 'saddam'; -- create user*/
 drop user 'saddam'@'localhost';
