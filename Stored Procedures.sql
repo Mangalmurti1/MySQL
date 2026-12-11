@@ -16,6 +16,18 @@ show tables;
 select * from employee;
 select * from positions;
 
+DELIMITER //
+
+CREATE PROCEDURE getData()
+BEGIN
+
+    SELECT * FROM data;
+
+END //
+
+DELIMITER ;
+
+call getData();
 
 DELIMITER //
 create procedure mahesh()
@@ -50,5 +62,7 @@ END //
 DELIMITER ;
 
 select * from information_schema.routines;
+
+
 
 
