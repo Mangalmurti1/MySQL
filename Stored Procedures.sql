@@ -60,9 +60,57 @@ BEGIN
 END //
 
 DELIMITER ;
+-- To find stored procedure use 
+SHOW PROCEDURE STATUS WHERE Db = DATABASE();
 
 select * from information_schema.routines;
 
+********************************** TRIGGERS ******************************************
+1. Why do we use Triggers?
+Suppose you have an employee table.
+Whenever an employee's salary is updated, you want to maintain a record of the old salary and new salary in another table called salary_audit.
+You could manually insert audit records every time, but a trigger can do this automatically.
 
+2. Types of Triggers in MySQL
+MySQL supports six basic trigger combinations.
 
+BEFORE INSERT	 Before inserting a record
+AFTER INSERT	  After inserting a record
+BEFORE UPDATE	 Before updating a record
+AFTER UPDATE	  After updating a record
+BEFORE DELETE	 Before deleting a record
+AFTER DELETE	  After deleting a record
+ 
+3. Practical example: 'AFTER INSERT Trigger'
+ I have table with name 'data' with below strcture
+  name	varchar(30)	YES			
+  roll_no	int	YES			
+  DOB	date	YES			
+  per	float(4,2)	YES			
+  city	varchar(20)	YES
+
+ Agenda is , whenever the user insert the record into the 'data' table trigger the event and insert the record in a newly created
+ table below after the user perform insert operation on 'data' table.
+ 
+ 'lets create new table i.e. data_audit'
+  Field,       Type,        Null,  Key,  Default,              Extra
+  audit_id,     int,        NO,    PRI,         ,              auto_increment
+  roll_no,     int,         YES,      ,         , 
+  created_at,   timestamp,  YES,      , CURRENT_TIMESTAMP,     DEFAULT_GENERATED
+  action,      varchar(20), YES,      ,                   , 
+
+'Now lets create TRIGGER'
+
+DELIMITER //
+create trigger trigger_data after insert on data
+for each row
+BEGIN
+
+  insert into data_audit(roll_no,action) values(new.roll_no,'insert');
+  
+END //
+DELIMITER ;
+
+ 'we use below command to verify created triggers:'
+show triggers;
 
