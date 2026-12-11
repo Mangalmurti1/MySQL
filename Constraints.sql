@@ -126,6 +126,53 @@ alter table first add primary key(name);
 		  );
 	it means that if we delete from parent table then same entry from child table get deleted.
     and if we update parent data then same data in child get updated.
+   8. Few more rules:
+	  - Adding rows to child table:
+		i. Allowed: Inserting a rollno that already exists in first, or inserting NULL (if rollno is not defined as NOT NULL).
+           Blocked: Inserting a rollno that does not exist in first. MySQL will throw ERROR 1452: Cannot add or update a child row: a foreign key constraint fails.
+      - Modifying rows in child table:
+        i. Updating non-key columns (name): Works freely without any restrictions
+        ii.Updating the foreign key (rollno):
+			• Allowed: Changing rollno to another value that already exists in first (or NULL).
+			• Blocked: Changing rollno to a number that does not exist in first.
+      - DELETE (Removing Rows from second)
+			• Allowed: You can delete rows from the child table (second) freely at any time. Deleting a child record never affects or breaks the parent table (first).
+      - Structural Changes (ALTER TABLE / DROP TABLE)
+			• Dropping second: Allowed anytime (you must always drop the child table before dropping the parent table first).
+			• Adding/Modifying columns: Allowed, as long as you don't change rollno's data type so that it no longer matches first.rollno.
+
+		9. 
+		A. RESTRICT / NO ACTION (Default Behavior)
+			If you don't specify any rule when creating the foreign key, MySQL uses RESTRICT.
+			• Deleting rollno = 101 from first throws an error if 101 exists in second.
+			• Updating rollno = 101 to 102 in first throws an error if 101 exists in second.
+
+		B. CASCADE - Changes flow straight down from parent to child:
+
+			CREATE TABLE second (
+			    rollno INT,
+			    name VARCHAR(50),
+			    FOREIGN KEY (rollno) REFERENCES first(rollno)
+			        ON DELETE CASCADE
+			        ON UPDATE CASCADE
+			);
+
+			• Delete: Deleting rollno = 101 from first automatically deletes all rows with rollno = 101 in second.
+			• Update: Updating rollno = 101 to 102 in first automatically changes rollno to 102 in second.
+
+		C. SET NULL 
+			Keeps the child record (name) intact, even if the parent record is removed or changed:
+
+			CREATE TABLE second (
+			    rollno INT NULL,
+			    name VARCHAR(50),
+			    FOREIGN KEY (rollno) REFERENCES first(rollno)
+			        ON DELETE SET NULL
+			        ON UPDATE SET NULL
+			);
+
+			• Delete: Deleting rollno = 101 from first keeps the student's row in second, but changes their rollno to NULL.
+			• Requirement: rollno in second must allow NULL (do not mark it NOT NULL or PRIMARY KEY), otherwise CREATE TABLE will fail.
 drop table first;
 */
 -- While creation of table
