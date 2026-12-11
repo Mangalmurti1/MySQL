@@ -1,6 +1,7 @@
 --------------------------------------------- DDL -------------------------------------------------------
 /* All the DDL commands are auto commited. 
    CREATE, ALTER, TRUNCATE, DROP, COMMENT , RENAME
+   select database(); it is used to check which database is selected. it returns name or null.
    This commands are used to create and manage the structure of the database.
 */
 create database zink;
